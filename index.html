@@ -186,6 +186,47 @@
   .ditem small{color:var(--sub);margin-left:auto;font-size:13px}
   .hcenter{cursor:pointer}
   @media (max-width:600px){.dhead{padding-top:calc(env(safe-area-inset-top) + 14px)}}
+  .chat{overflow-x:hidden;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+  .msg.me,.readr.r,.notdel,.msg.them::after{transform:translateX(var(--sx,0px));transition:transform .25s ease}
+  .chat.dragging .msg.me,.chat.dragging .readr.r,.chat.dragging .notdel,.chat.dragging .msg.them::after{transition:none}
+  .msg::after{content:attr(data-pg);position:absolute;left:calc(100% + 24px);bottom:8px;width:60px;font-size:12px;color:var(--sub);white-space:nowrap}
+  .msg{position:relative}
+  .msg.flash .bubble{animation:flash 1.6s ease}
+  @keyframes flash{0%,40%{filter:brightness(1.6);transform:scale(1.04)}100%{filter:none;transform:none}}
+  .search{display:flex;align-items:center;gap:8px;background:var(--them);border-radius:12px;padding:0 12px;height:40px;margin:4px 0 6px}
+  .search svg{stroke:var(--sub);fill:none;stroke-width:2;flex-shrink:0}
+  .search input{flex:1;border:0;background:none;outline:none;font:inherit;font-size:17px;color:var(--ink)}
+  .ritem{display:block;padding:10px 14px;border-bottom:.5px solid var(--line);cursor:pointer}
+  .ritem:last-child{border-bottom:0}
+  .ritem b{font-size:14px}.ritem small{float:right;color:var(--sub);font-size:12px}
+  .ritem div{font-size:15px;color:var(--sub);margin-top:2px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .ritem mark{background:none;color:var(--ink);font-weight:700}
+  .inbox{position:absolute;inset:0;z-index:12;background:var(--bg);transform:translateX(-100%);transition:transform .32s cubic-bezier(.2,.8,.2,1);overflow-y:auto;padding-bottom:40px}
+  body.inbox-on .inbox{transform:none}
+  .ihead{display:flex;justify-content:space-between;align-items:center;padding:56px 14px 0}
+  .iedit{color:var(--blue);font-size:17px;cursor:pointer;padding:8px 6px}
+  .icompose{margin-top:0}
+  .icompose svg{stroke:var(--blue)}
+  .ititle{font-size:34px;font-weight:700;margin:6px 18px 10px;letter-spacing:.3px}
+  .irow{display:flex;align-items:center;gap:10px;padding:10px 14px 10px 4px;cursor:pointer;position:relative}
+  .irow::after{content:"";position:absolute;left:92px;right:0;bottom:0;border-bottom:.5px solid var(--line)}
+  .irow:active,.irow.sel{background:color-mix(in srgb,var(--them) 60%,transparent)}
+  .idot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+  .idot.on{background:var(--blue)}
+  .idelb{display:none;width:24px;height:24px;border-radius:50%;background:#ff3b30;color:#fff;font-weight:700;font-size:20px;line-height:22px;text-align:center;flex-shrink:0}
+  .inbox.editing .idelb{display:block}.inbox.editing .idot{display:none}
+  .cluster.ic{width:58px;height:58px;flex-shrink:0;background:none}
+  .cluster.ic .av:nth-child(1){width:34px;height:34px;font-size:13px;left:2px;top:4px}
+  .cluster.ic .av:nth-child(2){width:26px;height:26px;font-size:10px;right:2px;top:14px}
+  .cluster.ic .av:nth-child(3){width:22px;height:22px;font-size:9px;left:20px;bottom:2px}
+  .cluster.ic .av:only-child{width:52px;height:52px;font-size:20px;left:3px;top:3px}
+  .imain{flex:1;min-width:0}
+  .itop{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+  .itop b{font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .itop small{color:var(--sub);font-size:15px;white-space:nowrap}
+  .iprev{color:var(--sub);font-size:15px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .iempty{color:var(--sub);text-align:center;margin-top:120px;font-size:15px;line-height:1.6}
+  @media (max-width:600px){.ihead{padding-top:calc(env(safe-area-inset-top) + 6px)}}
   /* Apple Cash card */
   .bubble.pay{padding:0;background:none!important;border-radius:22px}
   .msg.last .bubble.pay::before,.msg.last .bubble.pay::after{display:none}
@@ -225,7 +266,7 @@
 
 <div class="panel">
   <button class="done" id="done">Done</button><h1>Script → iMessage</h1>
-  <div class="ver">v1.9</div>
+  <div class="ver">v2.1</div>
 
   <div class="drop" id="drop">Drop a play script PDF here<br><small>or click to choose</small></div>
   <input type="file" id="file" accept="application/pdf,.pdf,.txt" hidden>
@@ -274,7 +315,12 @@
     <div class="composer"><div class="gbtn plus"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M10 2v16M2 10h16"/></svg></div>
       <form class="field" id="form"><input id="msg" placeholder="iMessage" autocomplete="off" enterkeyhint="send"><svg class="mic" width="20" height="18" viewBox="0 0 20 18"><path d="M2 7v4M6 4v10M10 1v16M14 4v10M18 7v4"/></svg><button type="submit" class="send" id="send" aria-label="Send"><svg width="14" height="16" viewBox="0 0 14 16"><path d="M7 15V2M1.5 7.5 7 2l5.5 5.5"/></svg></button></form></div>
     <div class="picker" id="picker"></div>
-    <div class="details" id="details"><div class="dhead"><b>Details</b><span class="dclose" id="dclose">Done</span></div><div id="dbody"></div></div></div>
+    <div class="inbox" id="inbox">
+      <div class="ihead"><span class="iedit" id="iedit">Edit</span><span class="gbtn icompose" id="icompose" title="New conversation"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M10 3H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/><path d="M17.5 2.5l2 2L11 13l-3 1 1-3z"/></svg></span></div>
+      <h2 class="ititle">Messages</h2>
+      <div id="ilist"></div>
+    </div>
+    <div class="details" id="details"><div class="dhead"><b>Details</b><span class="dclose" id="dclose">Done</span></div><div style="padding:0 16px"><label class="search"><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="7" cy="7" r="5.5"/><path d="M11 11l4 4"/></svg><input id="q" type="search" placeholder="Search lines" enterkeyhint="search"></label></div><div id="results" style="padding:0 16px"></div><div id="dbody"></div><div style="padding:0 16px 30px"><div class="dlist"><div class="ditem" id="opensettings" style="color:var(--blue)">Script settings…</div></div></div></div></div>
   </div>
 </div>
 
@@ -283,7 +329,7 @@ import * as pdfjs from "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pd
 pdfjs.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.worker.min.mjs";
 
 const $ = id => document.getElementById(id);
-let entries = [], chars = [], titleGuess = "", timer = null;
+let lastList = [], entries = [], chars = [], titleGuess = "", timer = null;
 
 const COLORS = [["#ff9f8f","#e5534b"],["#ffc56b","#f0962a"],["#8fd88f","#3fae49"],["#7fc7ff","#2f8fe6"],["#c49cff","#8a5cf0"],["#ff9ecb","#e0559a"],["#7ee0d6","#22a99c"],["#b5b9c4","#858994"]];
 const colorFor = name => { let h=0; for (const c of name) h=(h*31+c.charCodeAt(0))>>>0; const [a,b]=COLORS[h%COLORS.length]; return `linear-gradient(180deg,${a},${b})`; };
@@ -354,7 +400,7 @@ function parse(lines){
     if (/^(ACT|SCENE)\b/i.test(t) && t.length<60){ blocks.push({type:"head", text:t}); cur=null; continue; }
     if (atMargin(l)){
       const sp = speakerOf(t);
-      if (sp){ blocks.push(cur={type:"speech", who:sp.who, text:sp.rest}); continue; }
+      if (sp){ blocks.push(cur={type:"speech", who:sp.who, text:sp.rest, page:l.page}); continue; }
       if ((t.startsWith("(") || t.startsWith("[")) && !(cur && cur.type==="speech")){ blocks.push(cur={type:"dir", text:t}); continue; }
     }
     if (cur && cur.type!=="head"){
@@ -384,8 +430,8 @@ function parse(lines){
     if (b.type!=="speech"){ if(b.type==="dir") b.text=b.text.replace(/\s+/g," ").trim(); res.push(b); continue; }
     const parts = b.text.replace(/\s+/g," ").split(/(\([^)]*\)?|\[[^\]]*\]?)/);
     for (let p of parts){ p=p.trim(); if(!p) continue;
-      if (/^[\(\[]/.test(p)) res.push({type:"dir", text:p, who:b.who});
-      else if (/[A-Za-z0-9]/.test(p)) res.push({type:"line", who:b.who, text:p});
+      if (/^[\(\[]/.test(p)) res.push({type:"dir", text:p, who:b.who, page:b.page});
+      else if (/[A-Za-z0-9]/.test(p)) res.push({type:"line", who:b.who, text:p, page:b.page});
     }
   }
   return res;
@@ -535,6 +581,7 @@ function makeNode(list, i, me){
   const mine = me && e.who===me;
   const wrap = document.createElement("div");
   wrap.className = `msg ${mine?"me":"them"}${lastOfRun?" last":""}`; wrap.dataset.i = i;
+  { let pg=null; for (let k=i;k>=0 && pg==null;k--) pg=list[k].page; wrap.dataset.pg = pg!=null ? `p. ${pg}` : ""; }
   wrap.innerHTML = `<div class="av" >${initials(pretty(e.who))}</div>
     <div class="col">${(!mine && firstOfRun)?`<div class="sender">${esc(pretty(e.who))}</div>`:""}${e.pay ? payHTML(e.pay, e.who) : e.voice ? voiceHTML(e) : e.loc ? locHTML(e) : e.ft ? ftHTML(e) : `<div class="bubble">${esc(e.text)}</div>`}</div>`;
   return wrap;
@@ -583,7 +630,7 @@ function stop(){ clearTimeout(timer); timer=null; if (typeof stopVoice==="functi
 function renderAll(){
   stop(); if (!entries.length) return;
   header();
-  const list = expand(), me = $("me").value, chat = $("chat");
+  const list = expand(), me = $("me").value, chat = $("chat"); lastList = list;
   chat.innerHTML = `<div class="ts"><b>iMessage</b><br>Today ${$("clock").textContent}</div>`;
   list.forEach((e,i)=>{ const n=makeNode(list,i,me); if (n) chat.appendChild(n); else applySpecial(e,me,false); });
   addDelivered(list, me);
@@ -598,7 +645,7 @@ function addDelivered(list, me){
 function play(){
   stop(); if (!entries.length) return;
   header();
-  const list = expand(), me = $("me").value, chat = $("chat");
+  const list = expand(), me = $("me").value, chat = $("chat"); lastList = list;
   chat.innerHTML = `<div class="ts"><b>iMessage</b><br>Today ${$("clock").textContent}</div>`;
   let i = 0;
   const step = () => {
@@ -627,8 +674,8 @@ function play(){
 }
 
 const STORE="script2imsg.lines";
-function load(lines, remember=true){
-  if (remember){ try{ localStorage.setItem(STORE, JSON.stringify(lines)); }catch(e){} }
+function load(lines, remember=true, name=""){
+  if (remember) return newChat(lines, name);
   entries = parse(lines);
   const counts = {};
   entries.forEach(e=>{ if(e.type==="line") counts[e.who]=(counts[e.who]||0)+1; });
@@ -644,8 +691,9 @@ async function handleFile(f){
   if (!f) return;
   $("status").textContent = "Loading…";
   try{
-    if (f.name.toLowerCase().endsWith(".txt")) load((await f.text()).split(/\r?\n/).map(t=>({text:t.trim()})));
-    else load(await pdfToLines(await f.arrayBuffer()));
+    const nm = f.name.replace(/\.[^.]+$/,"").replace(/^[0-9a-f]{6,}-/i,"").replace(/[_]+/g," ").replace(/\s+-\s+.*$/,"").trim().replace(/(^|\s)(\w)/g,(x,a,c)=>a+c.toUpperCase());
+    if (f.name.toLowerCase().endsWith(".txt")) load((await f.text()).split(/\r?\n/).map(t=>({text:t.trim()})), true, nm);
+    else load(await pdfToLines(await f.arrayBuffer()), true, nm);
   }catch(err){ $("status").textContent = "Couldn't read that PDF: "+err.message; }
 }
 
@@ -658,7 +706,7 @@ drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over"); handleFi
 $("usePaste").onclick = () => load($("paste").value.split(/\r?\n/).map(t=>({text:t.trim()})));
 ["xTap","xJoin","xRead","xVoice","xLoc","xFt"].forEach(id=>$(id).onchange=renderAll);
 $("cash").onchange = $("me").onchange = $("dirs").onchange = $("split").onchange = renderAll;
-$("gname").oninput = header;
+$("gname").oninput = () => { header(); const c=cur(); if(c){ c.name=$("gname").value.trim(); saveChats(); } };
 $("all").onclick = renderAll;
 // ---------- interactions ----------
 const chatEl = $("chat"), picker = $("picker"), screenEl = document.querySelector(".screen");
@@ -718,6 +766,43 @@ $("hcenter").onclick = () => {
   $("details").classList.add("on");
 };
 $("dclose").onclick = () => $("details").classList.remove("on");
+// ---------- search ----------
+function jumpTo(i){
+  if (timer) renderAll();
+  $("details").classList.remove("on");
+  const el = chatEl.querySelector(`.msg[data-i="${i}"]`); if (!el) return;
+  setTimeout(()=>{ el.scrollIntoView({behavior:"smooth", block:"center"}); el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }, 320);
+}
+$("q").oninput = () => {
+  const q = $("q").value.trim().toLowerCase();
+  $("dbody").style.display = q ? "none" : "";
+  if (!q){ $("results").innerHTML=""; return; }
+  if (timer) renderAll();
+  const hits = []; lastList.forEach((e,i)=>{ if (e.type==="line" && e.text && e.text.toLowerCase().includes(q)) hits.push(i); });
+  const hl = t => { const k=t.toLowerCase().indexOf(q), st=Math.max(0,k-40); return (st?"…":"")+esc(t.slice(st,k))+"<mark>"+esc(t.slice(k,k+q.length))+"</mark>"+esc(t.slice(k+q.length,k+q.length+120)); };
+  $("results").innerHTML = `<div class="dsec">${hits.length} result${hits.length===1?"":"s"}</div>` + (hits.length ? `<div class="dlist">${hits.slice(0,200).map(i=>{ const e=lastList[i]; let pg=null; for(let k=i;k>=0&&pg==null;k--) pg=lastList[k].page;
+     return `<div class="ritem" data-j="${i}"><b>${esc(pretty(e.who))}</b><small>${pg!=null?"p. "+pg:""}</small><div>${hl(e.text)}</div></div>`; }).join("")}</div>` : "");
+};
+$("results").onclick = ev => { const r=ev.target.closest("[data-j]"); if (r) jumpTo(+r.dataset.j); };
+
+// ---------- swipe left to reveal page numbers ----------
+{ let sx0=null, sy0=null, horiz=false;
+  const setX = x => chatEl.style.setProperty("--sx", x+"px");
+  chatEl.addEventListener("pointerdown", ev => { sx0=ev.clientX; sy0=ev.clientY; horiz=false; });
+  chatEl.addEventListener("pointermove", ev => {
+    if (sx0==null) return;
+    const dx=ev.clientX-sx0, dy=ev.clientY-sy0;
+    if (!horiz && Math.abs(dx)>8 && Math.abs(dx)>Math.abs(dy)*1.3){ horiz=true; clearTimeout(pressT); chatEl.classList.add("dragging"); try{chatEl.setPointerCapture(ev.pointerId);}catch(e){} }
+    if (horiz){ ev.preventDefault(); const x = dx<0 ? Math.max(dx, -72) : 0; setX(x); }
+  });
+  const end = () => { sx0=null; if (horiz){ chatEl.classList.remove("dragging"); setX(0); } horiz=false; };
+  ["pointerup","pointercancel"].forEach(t=>chatEl.addEventListener(t,end));
+  // trackpad: two-finger swipe
+  let wt=null, wx=0;
+  chatEl.addEventListener("wheel", ev => { if (Math.abs(ev.deltaX) <= Math.abs(ev.deltaY)) return; ev.preventDefault();
+    wx = Math.max(-72, Math.min(0, wx - ev.deltaX)); chatEl.classList.add("dragging"); setX(wx);
+    clearTimeout(wt); wt=setTimeout(()=>{ wx=0; chatEl.classList.remove("dragging"); setX(0); }, 180); }, {passive:false});
+}
 $("dbody").onclick = ev => {
   const h = ev.target.closest("[data-h]"), c = ev.target.closest("[data-c]");
   if (h){ if (timer) renderAll(); $("details").classList.remove("on");
@@ -739,10 +824,63 @@ $("form").onsubmit = ev => { ev.preventDefault();
 const closeSheet = () => document.body.classList.remove("sheet");
 $("play").onclick = () => { closeSheet(); play(); };
 $("all").addEventListener("click", closeSheet);
-$("back").onclick = () => document.body.classList.add("sheet");
+$("back").onclick = () => showInbox();
 $("done").onclick = closeSheet;
-if (matchMedia("(max-width:600px)").matches) document.body.classList.add("sheet");
-try{ const saved = JSON.parse(localStorage.getItem(STORE)||"null"); if (saved && saved.length){ load(saved,false); $("status").textContent += " (restored last script)"; } }catch(e){}
+// ---------- conversations ----------
+const CHATS="script2imsg.chats";
+let chatsList=[], currentId=null, editing=false;
+const cur = () => chatsList.find(c=>c.id===currentId);
+function saveChats(){ try{ localStorage.setItem(CHATS, JSON.stringify(chatsList)); }catch(e){ $("status").textContent="Browser storage is full: delete a conversation to save more."; } }
+try{ chatsList = JSON.parse(localStorage.getItem(CHATS)||"[]"); }catch(e){ chatsList=[]; }
+try{ const old = JSON.parse(localStorage.getItem(STORE)||"null"); if (old && old.length){ chatsList.push({id:"c"+Date.now(), name:"", lines:old, ts:Date.now()}); saveChats(); localStorage.removeItem(STORE); } }catch(e){}
+function summarize(c){
+  const ents = parse(c.lines); const ln = ents.filter(e=>e.type==="line");
+  const counts={}; ln.forEach(e=>counts[e.who]=(counts[e.who]||0)+1);
+  c.cast = Object.keys(counts).sort((a,b)=>counts[b]-counts[a]).slice(0,3);
+  c.castN = Object.keys(counts).length;
+  const last = ln[ln.length-1]; c.preview = last ? `${pretty(last.who)}: ${last.text}` : "No dialogue found";
+  if (!c.name){ const nm = c.cast.map(pretty); c.auto = nm.length ? nm.slice(0,2).join(", ")+(c.castN>2?` & ${c.castN-2} more`:"") : "New Script"; }
+}
+function newChat(lines, name){
+  const c = {id:"c"+Date.now(), name:name||"", lines, ts:Date.now()};
+  summarize(c); chatsList.unshift(c); saveChats(); openChat(c.id); document.body.classList.remove("sheet");
+}
+function openChat(id){
+  const c = chatsList.find(x=>x.id===id); if (!c) return;
+  currentId = id; c.unread=false; saveChats();
+  $("gname").value = c.name||"";
+  load(c.lines, false);
+  if (c.me && chars.includes(c.me)) $("me").value = c.me;
+  renderAll();
+  document.body.classList.remove("inbox-on");
+}
+function timeLabel(ts){ const d=new Date(ts), now=new Date(); if (d.toDateString()===now.toDateString()) return d.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
+  const y=new Date(now); y.setDate(now.getDate()-1); if (d.toDateString()===y.toDateString()) return "Yesterday";
+  return (now-d)<6*864e5 ? d.toLocaleDateString([], {weekday:"long"}) : d.toLocaleDateString([], {month:"numeric",day:"numeric",year:"2-digit"}); }
+function renderInbox(){
+  chatsList.forEach(c=>{ if (!c.cast) summarize(c); });
+  $("ilist").innerHTML = chatsList.length ? chatsList.map(c=>`<div class="irow${c.id===currentId?" sel":""}" data-id="${c.id}">
+      <span class="idot${c.unread?" on":""}"></span>
+      <span class="idelb" data-del="${c.id}">−</span>
+      <div class="cluster ic">${(c.cast||[]).map(x=>`<span class="av">${initials(pretty(x))}</span>`).join("")}</div>
+      <div class="imain"><div class="itop"><b>${esc(c.name||c.auto)}</b><small>${timeLabel(c.ts)} ›</small></div><div class="iprev">${esc(c.preview||"")}</div></div></div>`).join("")
+    : `<div class="iempty">No conversations yet.<br>Tap <b>✎</b> to load a play script.</div>`;
+  $("inbox").classList.toggle("editing", editing);
+  $("iedit").textContent = editing ? "Done" : "Edit";
+}
+function showInbox(){ stop(); closePicker(); renderInbox(); document.body.classList.add("inbox-on"); }
+$("ilist").onclick = ev => {
+  const del = ev.target.closest("[data-del]");
+  if (del){ chatsList = chatsList.filter(c=>c.id!==del.dataset.del); if (currentId===del.dataset.del) currentId=null; saveChats(); renderInbox(); return; }
+  const row = ev.target.closest(".irow"); if (row && !editing) openChat(row.dataset.id);
+};
+$("iedit").onclick = () => { editing=!editing; renderInbox(); };
+$("icompose").onclick = () => { document.body.classList.add("sheet"); $("status").textContent="Drop or choose a script to start a new conversation."; $("drop").classList.add("over"); setTimeout(()=>$("drop").classList.remove("over"),900); };
+$("me").addEventListener("change", ()=>{ const c=cur(); if(c){ c.me=$("me").value; saveChats(); } });
+$("opensettings").onclick = () => { $("details").classList.remove("on"); document.body.classList.add("sheet"); };
+
+if (chatsList.length){ openChat(chatsList[0].id); showInbox(); }
+else { showInbox(); if (matchMedia("(max-width:600px)").matches) document.body.classList.add("sheet"); }
 const d = new Date(); $("clock").textContent = d.toLocaleTimeString([], {hour:"numeric", minute:"2-digit"}).replace(/\s?[AP]M/i,"");
 </script>
 </body>
